@@ -204,7 +204,7 @@ function mission() {
 function help() {
   show(
     "制图桌操作指南",
-    `<p>点击卫星名称可重命名。点击编号标注定位部件，拖动图纸平移，滚轮缩放。底部的叠层按钮切换总装与分解视图。工具栏还可复位、隐藏标注和下载矢量海报。</p><p>调整滑杆后模拟发射，每次试验都会在本浏览器生成独立档案。可从档案恢复旧方案继续修订。</p>
+    `<p>点击左上角 BLUEPRINT 可回到启动页观看历史序幕。点击卫星名称可重命名。点击编号标注定位部件，拖动图纸平移，滚轮缩放。底部的叠层按钮切换总装与分解视图。工具栏还可复位、隐藏标注和下载矢量海报。</p><p>调整滑杆后模拟发射，每次试验都会在本浏览器生成独立档案。可从档案恢复旧方案继续修订。</p>
 <code>Δv = vₑ × ln(m₀ / m_dry)</code><p>干质量包含 26 t 基础结构、每平方米 0.5 t 的帆板和科研载荷。B-2 另重 4 t。A-1 / B-2 排气速度分别为 3.2 / 3.7 km/s。帆板每平方米供电 125 W，载荷每吨耗电 25 W。</p><p>教学模型采用瞬时切向变轨和二维地球引力，忽略阻力、燃烧过程损失与地影。图纸不按比例。两侧帆板各宽 2 m，标注长度随总面积变化，单位为毫米。</p>`,
   );
 }
@@ -251,15 +251,11 @@ function simulate() {
     alt: blocked ? 300 : Math.max(0, last.h),
   };
   if (blocked) return record(log);
-  show(
-    "任务控制中心　/　SAT–01",
-    '<div id="sequence"><img class="concept" src="orbit.jpg" alt="卫星点火入轨概念画"><div class="row"><code>IGNITION　 /　 末级点火 · 概念图</code><button id="enterTrack">进入遥测 →</button></div></div><div id="tracking" hidden>' +
-      consolePanel() +
-      "</div>",
-    "console",
-    "FLIGHT DYNAMICS",
-  );
-  let start = performance.now() + 2150,
+  launchFilm(s, c, () => track(pts, log));
+}
+function track(pts, log) {
+  show("任务控制中心　/　SAT–01", consolePanel(), "console", "FLIGHT DYNAMICS");
+  let start = performance.now(),
     done = false;
   function finish() {
     if (done) return;
@@ -274,20 +270,8 @@ function simulate() {
     finish();
   };
   skip.onclick = finish;
-  $("enterTrack").onclick = () => {
-    start = performance.now();
-    $("sequence").hidden = true;
-    $("tracking").hidden = false;
-  };
-
   function frame(now) {
     if (done) return;
-    if (now < start) {
-      requestAnimationFrame(frame);
-      return;
-    }
-    $("sequence").hidden = true;
-    $("tracking").hidden = false;
     let i = Math.min(
         pts.length - 1,
         Math.floor((pts.length * Math.max(0, now - start)) / 5200),
@@ -332,6 +316,20 @@ function record(log) {
   render();
   report(log);
 }
+function historyNote(l) {
+  const first = l.ok
+    ? [
+        "1958　/　探险者一号",
+        "如果计数远低于预期，你会先怀疑太空环境，还是仪器的量程？范艾伦提出了仪器饱和的解释。后续卫星的观测证实了辐射带的存在。",
+        "https://www.jpl.nasa.gov/missions/explorer-1/",
+      ]
+    : [
+        "1957　/　斯普特尼克一号",
+        "人类第一颗人造卫星每圈约用 98 分钟。本次任务的目标圆轨道周期约 90.4 分钟。高度和速度共同决定了卫星能否绕回出发点。",
+        "https://www.nasa.gov/history/sputnik/index.html",
+      ];
+  return `<details class="marginNote"><summary>工程史旁注　·　${first[0]}</summary><p>${first[1]} <a target="_blank" rel="noopener" href="${first[2]}">NASA 档案 ↗</a></p></details>`;
+}
 function report(l) {
   let c = calc(l);
   show(
@@ -339,7 +337,7 @@ function report(l) {
     `<div class="reportFig">${recordDrawing(l)}<div><code>${escapeXml(l.name)}　 /　 ${l.motor ? "B-2" : "A-1"}</code><div class="${l.ok ? "good" : "warn"}" style="font-size:22px">${l.ok ? "入轨成功" : l.blocked ? "地面检查未通过" : l.alt === 0 ? "入轨失败 · 轨迹与地球相交" : "入轨偏差或观测中断"}</div>
  <p>${l.blocked ? "发射中止" : "飞行 " + l.time + " s　·　末高度 " + l.alt.toFixed(1) + " km"}<br>起始质量 ${c.m} t　·　可用 Δv ${c.dv.toFixed(3)} km/s<br>科研载荷 ${l.payload} t　·　电力余量 ${c.power} W</p></div></div>
  <p>${l.ok ? "地面站已收到首圈观测数据，共 " + l.payload * 10 + " 份样本。B-2 高效发动机已开放，可继续挑战更高载荷。" : c.issues.join("<br>") + (c.dv < 2 ? "<br>保持当前干质量，至少需要 " + Math.ceil(c.dry * Math.expm1(2 / c.ve)) + " t 燃料。" : "")}</p>
- <div class="row"><button onclick="poster(data.logs[${l.id - 1}])">下载蓝图</button><button onclick="restore(${l.id - 1})">以此版继续设计 →</button></div>`,
+ ${historyNote(l)}<div class="row"><button onclick="poster(data.logs[${l.id - 1}])">下载蓝图</button><button onclick="restore(${l.id - 1})">以此版继续设计 →</button></div>`,
     "manual",
     "TEST REPORT",
   );

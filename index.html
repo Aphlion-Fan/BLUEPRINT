@@ -5,9 +5,46 @@
     content="width=device-width,initial-scale=1"
   /><title>BLUEPRINT · 蓝图计划</title>
   <link rel="stylesheet" href="paper.css" />
+  <link rel="stylesheet" href="film/cinema.css" />
   <body>
+    <div id="cinema" class="cover">
+      <canvas id="space" aria-hidden="true"></canvas>
+      <video
+        id="reel"
+        src="film/explorer.mp4"
+        preload="metadata"
+        playsinline
+        muted
+        hidden
+      ></video>
+      <div class="shade"></div>
+      <div class="grain"></div>
+      <div class="running">
+        <span id="reelName"></span><button id="sound">声音 OFF</button>
+      </div>
+      <div id="coverTitle">
+        <code>PROJECT　 /　 SAT–01</code>
+        <h1>BLUEPRINT</h1>
+        <h2>蓝图计划</h2>
+        <p>Every great expedition begins with a drawing.</p>
+        <button id="begin">启动计划 →</button
+        ><button id="history">直接进入工作台</button>
+      </div>
+      <div id="slate" aria-live="polite" hidden></div>
+      <div class="credits">
+        <span id="caption" class="smalltext"></span
+        ><button id="forward" hidden></button>
+      </div>
+      <div id="stripe"></div>
+    </div>
     <header>
-      <div class="brand">
+      <div
+        class="brand"
+        id="brand"
+        role="button"
+        tabindex="0"
+        title="返回启动页与历史序幕"
+      >
         <svg
           viewBox="-32 -28 64 56"
           width="62"
@@ -144,5 +181,6 @@
     <script src="drawing.js"></script>
     <script src="plate.js"></script>
     <script src="game.js"></script>
+    <script src="film/cinema.js"></script>
   </body>
 </html>
