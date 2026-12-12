@@ -8,11 +8,11 @@ const box = (x, y, w, h, f = "none", s = 1) =>
   `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${f}" stroke-width="${s}"/>`;
 const group = (t, inside, attr = "") =>
   `<g transform="${t}" ${attr}>${inside}</g>`;
-const txt = (x, y, v, size = 13, a = "middle", color = "#def7ff") =>
+const txt = (x, y, v, size = 13, a = "middle", color = "#f5f4e7") =>
   `<text stroke="none" fill="${color}" x="${x}" y="${y}" text-anchor="${a}" font-size="${size}" font-family="monospace,sans-serif" letter-spacing="1">${v}</text>`;
-const navy = "#103e6c",
-  blue = "#165383",
-  ink = "#e3f8ff";
+const navy = "#1d4582",
+  blue = "#224f91",
+  ink = "#f5f4e7";
 function drum(y, r, h, n = 24, f = "url(#metal)", ratio = 0.38) {
   let b = r * ratio;
   return group(
@@ -307,7 +307,7 @@ function drawing(s, show = true, split = false) {
       note(5, 30, e + 125, 183, 303, "主发动机", "engine");
     return (
       defs +
-      '<g stroke="#dbf5ff" stroke-linejoin="round" fill="none">' +
+      '<g stroke="#f5f4e7" stroke-linejoin="round" fill="none">' +
       group(
         "translate(500 360) scale(.81)",
         guides + parts + (show ? tags : ""),
@@ -317,7 +317,7 @@ function drawing(s, show = true, split = false) {
   }
   return (
     defs +
-    '<g stroke="#dbf5ff" stroke-linejoin="round" fill="none">' +
+    '<g stroke="#f5f4e7" stroke-linejoin="round" fill="none">' +
     group(
       "translate(500 390)",
       (show ? dim : "") +

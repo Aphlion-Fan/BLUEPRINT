@@ -63,7 +63,7 @@ function render() {
   motor.options[1].textContent = motor.options[1].disabled
     ? "B-2 · 入轨后解锁"
     : "高效发动机 B-2";
-  ship.textContent = state.name;
+
   motor.selectedIndex = state.motor;
   rev.textContent = "REV. " + number(data.logs.length + 1);
   for (let [id, name, min, max, unit] of specs) {
@@ -75,7 +75,6 @@ function render() {
   let { m, dv, power, thrust, issues } = calc(state);
   stats.innerHTML =
     "<h2>" +
-    icon("chart") +
     "性能评估</h2>" +
     [
       ["起始质量", m, "t"],
@@ -97,34 +96,8 @@ function render() {
   notice.innerHTML = issues.length
     ? icon("warn") + issues[0]
     : "✓　参数合格，可执行入轨任务";
-  sheet.innerHTML = drawing(state, marks, split) + (marks ? axis() : "");
+  sheet.innerHTML = split ? drawing(state, marks, true) : plate(state, marks);
   save();
-}
-function axis() {
-  return (
-    '<g stroke="#b9e3ff" opacity=".85">' +
-    group(
-      "translate(79 661)",
-      path("M0 -40V0L39 20M0 0L-35 21") +
-        oval(0, 0, 3, 3, ink) +
-        txt(0, -47, "Z") +
-        txt(47, 28, "X") +
-        txt(-44, 30, "Y"),
-    ) +
-    group(
-      "translate(887 74)",
-      oval(0, 0, 42, 42) +
-        oval(0, 0, 37, 37) +
-        oval(0, 0, 22, 22) +
-        oval(0, 0, 9, 9) +
-        repeat(16, (i) =>
-          group("rotate(" + 22.5 * i + ")", box(-3, 25, 6, 9)),
-        ) +
-        path("M0 -53V53M-58 0H58") +
-        txt(0, 68, "SEC. A–A", 13),
-    ) +
-    "</g>"
-  );
 }
 function view() {
   sheet.setAttribute(
@@ -180,6 +153,7 @@ sheet.onpointerup = (e) => {
   let [x, y, , , id] = drag;
   drag = null;
   if (id && Math.hypot(x - e.clientX, y - e.clientY) < 6) {
+    if (id === "rename") return renameShip();
     if (id === "antenna")
       return show(
         "01　通信天线",
@@ -195,9 +169,13 @@ sheet.onwheel = (e) => {
   e.preventDefault();
   zoom(e.deltaY > 0 ? 0.9 : 1.11);
 };
-function show(title, html) {
+function show(title, html, mode = "manual", doc = "ENGINEERING NOTES") {
+  modal.className = mode;
+  $("doctype").textContent = "SAT–01   /   " + doc;
+  modal.scrollTop = 0;
   content.innerHTML = "<h2>" + title + "</h2><hr>" + html;
   if (!modal.open) modal.showModal();
+  modal.scrollTop = 0;
 }
 function renameShip() {
   show(
@@ -215,17 +193,19 @@ function renameShip() {
 function mission() {
   show(
     "任务 01　首颗人造卫星",
-    `<code>04 OCT 1968　/　入轨指令</code><p>研究所成立后的第一份委托来自地面观测站。请把科研设备送入 300 km 圆轨道，完成一圈观测。载荷越重，单圈可采集的样本就越多。</p>
+    `<img class="concept" src="orbit.jpg" alt="晨星卫星在地球上空点火的概念画"><code>FIG. 01　 /　 ORBIT INSERTION　 ·　 A-1 构型示意</code><p>研究所成立后的第一份委托来自地面观测站。请把科研设备送入 300 km 圆轨道，完成一圈观测。载荷越重，单圈可采集的样本就越多。</p>
 <p>运载火箭将组合体送至目标高度，切向速度还差 2 km/s。你负责设计卫星和末级推进系统。</p>
 Δv ≥ 2 km/s　·　电力余量 ≥ 0 W<br>初始加速度 ≥ 4 m/s²　·　燃料与载荷 ≤ 75 t
 <p>首次成功后可在推进系统中选用 B-2。尝试在满足全部约束的条件下提高科研载荷。</p><button class="primary" onclick="modal.close()">返回制图桌</button>`,
+    "manual",
+    "MISSION BRIEF",
   );
 }
 function help() {
   show(
     "制图桌操作指南",
-    `<p>点击编号标注定位部件，拖动图纸平移，滚轮缩放。底部的叠层按钮切换总装与分解视图。工具栏还可复位、隐藏标注和下载矢量海报。</p><p>调整滑杆后模拟发射，每次试验都会在本浏览器生成独立档案。可从档案恢复旧方案继续修订。</p>
-<code>Δv = vₑ × ln(m₀ / mᵈʳʸ)</code><p>干质量包含 26 t 基础结构、每平方米 0.5 t 的帆板和科研载荷。B-2 另重 4 t。A-1 / B-2 排气速度分别为 3.2 / 3.7 km/s。帆板每平方米供电 125 W，载荷每吨耗电 25 W。</p><p>教学模型采用瞬时切向变轨和二维地球引力，忽略阻力、燃烧过程损失与地影。图示尺寸用于概念设计。</p>`,
+    `<p>点击卫星名称可重命名。点击编号标注定位部件，拖动图纸平移，滚轮缩放。底部的叠层按钮切换总装与分解视图。工具栏还可复位、隐藏标注和下载矢量海报。</p><p>调整滑杆后模拟发射，每次试验都会在本浏览器生成独立档案。可从档案恢复旧方案继续修订。</p>
+<code>Δv = vₑ × ln(m₀ / m_dry)</code><p>干质量包含 26 t 基础结构、每平方米 0.5 t 的帆板和科研载荷。B-2 另重 4 t。A-1 / B-2 排气速度分别为 3.2 / 3.7 km/s。帆板每平方米供电 125 W，载荷每吨耗电 25 W。</p><p>教学模型采用瞬时切向变轨和二维地球引力，忽略阻力、燃烧过程损失与地影。图纸不按比例。两侧帆板各宽 2 m，标注长度随总面积变化，单位为毫米。</p>`,
   );
 }
 const mu = 398600,
@@ -273,9 +253,13 @@ function simulate() {
   if (blocked) return record(log);
   show(
     "任务控制中心　/　SAT–01",
-    `<svg viewBox="0 0 480 266" width="100%" style="background:#061831"><defs><pattern id="net" width="16" height="16" patternUnits="userSpaceOnUse"><path d="M16 0H0V16" fill="none" stroke="#173951"/></pattern></defs><rect width="480" height="266" fill="url(#net)"/><g transform="translate(240 133)" stroke="#62b9ce" fill="none">${oval(0, 0, 111, 111, "#103954") + repeat(5, (i) => oval(0, 0, 18 + i * 19, 111, "none", 0.5)) + repeat(5, (i) => oval(0, 0, 111, 18 + i * 19, "none", 0.5))}<circle r="116.23" stroke-dasharray="4 4"/><polyline id="trace" stroke="#ffa670" stroke-width="3"/><circle id="probe" r="5" fill="white"/></g></svg><div class="row"><code id="tele"></code><button id="skip">跳至报告</button></div>`,
+    '<div id="sequence"><img class="concept" src="orbit.jpg" alt="卫星点火入轨概念画"><div class="row"><code>IGNITION　 /　 末级点火 · 概念图</code><button id="enterTrack">进入遥测 →</button></div></div><div id="tracking" hidden>' +
+      consolePanel() +
+      "</div>",
+    "console",
+    "FLIGHT DYNAMICS",
   );
-  let start = performance.now(),
+  let start = performance.now() + 2150,
     done = false;
   function finish() {
     if (done) return;
@@ -290,13 +274,33 @@ function simulate() {
     finish();
   };
   skip.onclick = finish;
+  $("enterTrack").onclick = () => {
+    start = performance.now();
+    $("sequence").hidden = true;
+    $("tracking").hidden = false;
+  };
+
   function frame(now) {
     if (done) return;
+    if (now < start) {
+      requestAnimationFrame(frame);
+      return;
+    }
+    $("sequence").hidden = true;
+    $("tracking").hidden = false;
     let i = Math.min(
         pts.length - 1,
         Math.floor((pts.length * Math.max(0, now - start)) / 5200),
       ),
       p = pts[i];
+    $("altitude").setAttribute(
+      "transform",
+      "rotate(" + (-60 + (120 * Math.max(0, p.h)) / 400) + ")",
+    );
+    $("velocity").setAttribute(
+      "transform",
+      "rotate(" + (-60 + (120 * (p.v - 5)) / 4) + ")",
+    );
     const scale = 111 / R;
     probe.setAttribute("cx", p.x * scale);
     probe.setAttribute("cy", p.y * scale);
@@ -332,10 +336,12 @@ function report(l) {
   let c = calc(l);
   show(
     "任务报告　/　REV. " + number(l.id),
-    `<div class="${l.ok ? "good" : "warn"}" style="font-size:22px">${l.ok ? "入轨成功" : l.blocked ? "地面检查未通过" : l.alt === 0 ? "入轨失败 · 轨迹与地球相交" : "入轨偏差或观测中断"}</div>
- <p>${l.blocked ? "发射中止" : "飞行 " + l.time + " s　·　末高度 " + l.alt.toFixed(1) + " km"}<br>起始质量 ${c.m} t　·　可用 Δv ${c.dv.toFixed(3)} km/s<br>科研载荷 ${l.payload} t　·　电力余量 ${c.power} W</p>
+    `<div class="reportFig">${recordDrawing(l)}<div><code>${escapeXml(l.name)}　 /　 ${l.motor ? "B-2" : "A-1"}</code><div class="${l.ok ? "good" : "warn"}" style="font-size:22px">${l.ok ? "入轨成功" : l.blocked ? "地面检查未通过" : l.alt === 0 ? "入轨失败 · 轨迹与地球相交" : "入轨偏差或观测中断"}</div>
+ <p>${l.blocked ? "发射中止" : "飞行 " + l.time + " s　·　末高度 " + l.alt.toFixed(1) + " km"}<br>起始质量 ${c.m} t　·　可用 Δv ${c.dv.toFixed(3)} km/s<br>科研载荷 ${l.payload} t　·　电力余量 ${c.power} W</p></div></div>
  <p>${l.ok ? "地面站已收到首圈观测数据，共 " + l.payload * 10 + " 份样本。B-2 高效发动机已开放，可继续挑战更高载荷。" : c.issues.join("<br>") + (c.dv < 2 ? "<br>保持当前干质量，至少需要 " + Math.ceil(c.dry * Math.expm1(2 / c.ve)) + " t 燃料。" : "")}</p>
  <div class="row"><button onclick="poster(data.logs[${l.id - 1}])">下载蓝图</button><button onclick="restore(${l.id - 1})">以此版继续设计 →</button></div>`,
+    "manual",
+    "TEST REPORT",
   );
 }
 function restore(i) {
@@ -356,16 +362,18 @@ function archive() {
           .reverse()
           .map(
             (l) =>
-              `<div class="row"><code>REV.${number(l.id)}</code> ${escapeXml(l.name)} <span class="${l.ok ? "good" : "warn"}">${l.ok ? "成功" : "失败"}</span><button onclick="report(data.logs[${l.id - 1}])">报告</button><button onclick="poster(data.logs[${l.id - 1}])">导出</button></div><small>${l.motor ? "B-2" : "A-1"}　燃料 ${l.fuel} t　载荷 ${l.payload} t　帆板 ${l.solar} m²</small><hr>`,
+              `<div class="reportFig">${recordDrawing(l)}<div><div class="row"><code>REV.${number(l.id)}</code> ${escapeXml(l.name)} <span class="${l.ok ? "good" : "warn"}">${l.ok ? "成功" : "失败"}</span><button onclick="report(data.logs[${l.id - 1}])">报告</button><button onclick="poster(data.logs[${l.id - 1}])">导出</button></div><small>${l.motor ? "B-2" : "A-1"}　燃料 ${l.fuel} t　载荷 ${l.payload} t　帆板 ${l.solar} m²</small></div></div><hr>`,
           )
           .join("")
-      : "<p>尚无试验记录。首次模拟发射后，设计参数与任务报告将一并归档。</p>",
+      : `<div class="reportFig">${recordDrawing(state)}<div><code>REV. 001　 /　 草案</code><p>尚无试验记录。首次模拟发射后，设计参数与任务报告将一并归档。</p></div></div>`,
+    "manual",
+    "RESEARCH ARCHIVE",
   );
 }
 function poster(s) {
   let c = calc(s),
     id = number(s.id || data.logs.length + 1);
-  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1780" viewBox="0 0 1000 890"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" stroke="#4987ad" fill="none"/></pattern></defs>${box(0, 0, 1000, 890, navy) + box(0, 0, 1000, 890, "url(#grid)") + drawing(s) + axis() + txt(44, 65, escapeXml(s.name), 29, "start") + txt(44, 98, "SAT–01 / 1968", 16, "start")}<g stroke="white">${box(18, 18, 964, 854) + path("M18 758H982M18 815H982M695 758V872") + txt(42, 796, "BLUEPRINT   /   航天设计研究所     ·     总装图", 22, "start") + txt(838, 796, "REV. " + id, 24) + txt(42, 849, `${s.motor ? "B-2" : "A-1"}   FUEL ${s.fuel} t   PAYLOAD ${s.payload} t   ARRAY ${s.solar} m²   Δv ${c.dv.toFixed(3)} km/s`, 15, "start") + txt(838, 849, s.id ? (s.ok ? "MISSION SUCCESS" : "MISSION FAILED") : "DESIGN STUDY", 17)}</g></svg>`;
+  let svg = `<svg xmlns="http://www.w3.org/2000/svg" width="2000" height="1780" viewBox="0 0 1000 890"><defs><pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse"><path d="M0 20V0H20" stroke="#365d98" fill="none"/></pattern></defs>${box(0, 0, 1000, 890, navy) + box(0, 0, 1000, 890, "url(#grid)") + plate(s)}<g stroke="white">${box(18, 18, 964, 854) + path("M18 758H982M18 815H982M695 758V872") + txt(42, 796, "BLUEPRINT   /   航天设计研究所     ·     总装图", 22, "start") + txt(838, 796, "REV. " + id, 24) + txt(42, 849, `${s.motor ? "B-2" : "A-1"}   FUEL ${s.fuel} t   PAYLOAD ${s.payload} t   ARRAY ${s.solar} m²   Δv ${c.dv.toFixed(3)} km/s`, 15, "start") + txt(838, 849, s.id ? (s.ok ? "MISSION SUCCESS" : "MISSION FAILED") : "DESIGN STUDY", 17)}</g></svg>`;
   const a = document.createElement("a");
   a.href = URL.createObjectURL(new Blob([svg], { type: "image/svg+xml" }));
   a.download = "SAT-01-REV-" + id + ".svg";
