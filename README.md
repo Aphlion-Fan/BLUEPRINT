@@ -2,7 +2,7 @@
 
 1968 年，独立航天设计研究所接到第一份卫星委托。通过调整燃料、载荷、帆板与发动机，让卫星进入 300 km 圆轨道并完成一圈观测。
 
-![动态启动页](docs/opening.jpg)
+![任务手册启动页](docs/opening.jpg)
 
 ![卫星总装图与性能评估](docs/workbench.jpg)
 
@@ -30,10 +30,11 @@
 
 ## 从历史进入设计
 
-启动时可看约 17 秒的序幕，或直接进入工作台。有存档时优先继续设计。点工作台左上角标志回到启动页。影片可跳过，Esc 可进入下一阶段。声音默认关闭，开启后播放合成音效。
+封面上的 BEGIN 播放约 17 秒的序幕，RESUME 直接进入工作台，ARCHIVE 打开科研档案，CONFIGURATION 设置声音和动态效果。两种进入方式均保留设计。点工作台左上角标志回到启动页。影片可跳过，Esc 可进入下一阶段。声音默认关闭，开启后播放合成音效。
 
 - 1957 年 10 月 4 日的斯普特尼克一号数据来自 [NASA 航天史](https://www.nasa.gov/history/sputnik/index.html)。
 - 1958 年 1 月 31 日为美国东部当地日期。[NASA Science](https://science.nasa.gov/mission/explorer-1/) 和 [JPL](https://www.jpl.nasa.gov/missions/explorer-1/) 介绍了探险者一号的科学仪器和辐射带的发现。
-- 画面均节选自 NASA Goddard 的 [Explorer 1: Celebrating 60 Years of America in Space](https://images.nasa.gov/details/GSFC_20180129_Explorer1_m12837_60yrs1)，约 00:12–00:25，裁去边框并移除原音。片头提及苏联历史时放映的仍是美国工程档案。游戏为独立创作，1968 年研究所、卫星和任务均属虚构。
+- 序幕中的黑白影像节选自 NASA Goddard 的 [Explorer 1: Celebrating 60 Years of America in Space](https://images.nasa.gov/details/GSFC_20180129_Explorer1_m12837_60yrs1)，约 00:12–00:25，裁去边框并移除原音。片头提及苏联历史时放映的仍是美国工程档案。游戏为独立创作，1968 年研究所、卫星和任务均属虚构。
 - 发射片段由 WebGL 实时绘制。按设计改变贮箱、仪器、帆板和喷口，演示点火和帆板展开。镜头时长为叙事压缩，轨道积分从变轨后开始。没有 WebGL 时改用概念画与动态字幕。
 - [Three.js r160](https://github.com/mrdoob/three.js/tree/r160) 及其示例地球和云层贴图随项目提供，许可见 [THREE-LICENSE](film/THREE-LICENSE.txt)。
+- 手册封面和制图桌场景采用用户提供的两幅图的重建版本。制图桌位于历史影像和架空任务之间，为情境插画。

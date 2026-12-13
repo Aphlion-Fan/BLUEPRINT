@@ -17,18 +17,51 @@
         muted
         hidden
       ></video>
+      <img
+        id="studio"
+        src="film/studio.png"
+        alt="台灯下的制图桌与登月舱模型"
+        hidden
+      />
       <div class="shade"></div>
       <div class="grain"></div>
       <div class="running">
         <span id="reelName"></span><button id="sound">声音 OFF</button>
       </div>
       <div id="coverTitle">
-        <code>PROJECT　 /　 SAT–01</code>
-        <h1>BLUEPRINT</h1>
-        <h2>蓝图计划</h2>
-        <p>Every great expedition begins with a drawing.</p>
-        <button id="begin">启动计划 →</button
-        ><button id="history">直接进入工作台</button>
+        <img
+          src="film/guide.png"
+          width="1671"
+          height="941"
+          alt="BLUEPRINT 蓝图计划 · 航天工程任务手册"
+          fetchpriority="high"
+        />
+        <button
+          id="begin"
+          aria-label="BEGIN · 播放序幕"
+          title="播放序幕"
+        ></button>
+        <button
+          id="resume"
+          aria-label="RESUME · 继续设计"
+          title="继续设计"
+        ></button>
+        <button
+          id="records"
+          aria-label="ARCHIVE · 科研档案"
+          title="科研档案"
+        ></button>
+        <button
+          id="config"
+          aria-label="CONFIGURATION · 设置"
+          title="设置"
+        ></button>
+      </div>
+      <div id="portraitMenu">
+        <button data-target="begin">开始序幕</button
+        ><button data-target="resume">继续设计</button>
+        <button data-target="records">科研档案</button
+        ><button data-target="config">设置</button>
       </div>
       <div id="slate" aria-live="polite" hidden></div>
       <div class="credits">

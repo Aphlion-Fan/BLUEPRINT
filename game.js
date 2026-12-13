@@ -348,6 +348,7 @@ function restore(i) {
   fit();
   render();
   modal.close();
+  if (mode === "cover") openDesk();
 }
 const escapeXml = (v) =>
   v.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;");

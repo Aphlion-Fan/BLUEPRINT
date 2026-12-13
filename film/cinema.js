@@ -12,7 +12,7 @@ let audio,
   master,
   muted = true,
   stopRumble;
-const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+let reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
 function sound() {
   if (!audio && window.AudioContext) {
     audio = new AudioContext();
@@ -101,10 +101,11 @@ function overlay(next) {
     el.inert = !!mode;
   cinema.hidden = !next;
   cinema.className = next;
+  cinema.classList.toggle("still", reduced);
   $("coverTitle").hidden = next !== "cover";
   $("slate").hidden = next === "cover";
   $("forward").hidden = next === "cover";
-  $("history").hidden = next !== "cover";
+  $("studio").hidden = true;
   $("stripe").style.width = "0";
   lesson = -1;
   lastPaint = -Infinity;
@@ -134,11 +135,30 @@ async function prepare() {
 }
 function cover() {
   overlay("cover");
-  $("reelName").textContent = "航天设计研究所　 /　 1968";
-  $("caption").textContent = "04 OCT 1968　 ·　 SAT–01";
-  $("begin").innerHTML =
-    (data.logs.length ? "继续设计" : "启动计划") + "<span>→</span>";
-  prepare();
+}
+function settings() {
+  show(
+    "播放设置",
+    `<div class="row">环境声与音效<button id="effects"></button></div><hr><div class="row">减少动态效果<button id="motion"></button></div>`,
+    "manual",
+    "CONFIGURATION",
+  );
+  const update = () => {
+    $("effects").textContent = muted ? "关闭" : "开启";
+    $("motion").textContent = reduced ? "开启" : "关闭";
+    $("effects").setAttribute("aria-pressed", !muted);
+    $("motion").setAttribute("aria-pressed", reduced);
+    cinema.classList.toggle("still", reduced);
+  };
+  $("effects").onclick = () => {
+    sound();
+    update();
+  };
+  $("motion").onclick = () => {
+    reduced = !reduced;
+    update();
+  };
+  update();
 }
 function watch() {
   overlay("history");
@@ -192,7 +212,7 @@ function launchFilm(s, c, cb) {
   prepare();
 }
 function updateFilm(now) {
-  if (!mode) return;
+  if (!mode || mode === "cover") return;
   const t = Math.max(0, (now - beginTime) / 1000);
   if (mode === "history") {
     if (t > 2 && reel.currentTime === 0 && !historyStart)
@@ -206,6 +226,9 @@ function updateFilm(now) {
       historyStart = now;
       reel.hidden = true;
       $("caption").textContent = "BLUEPRINT　 /　 研究所成立日";
+      $("studio").hidden = false;
+      $("reelName").textContent = "航天设计研究所　 /　 1968";
+      $("forward").textContent = "进入工作台 →";
       slate(3, scenes[3]);
     }
     if (lesson === 3) {
@@ -238,7 +261,7 @@ function updateFilm(now) {
       ]);
     $("stripe").style.width = (t / 6.9) * 100 + "%";
   }
-  if (!reel.hidden || !drawScene) return;
+  if (mode !== "flight" || !drawScene) return;
   if (reduced && mode !== "flight" && lastPaint > beginTime + 1800) return;
   if (now - lastPaint < (mode === "flight" ? 30 : 48)) return;
   lastPaint = now;
@@ -251,14 +274,16 @@ function loop(now) {
   requestAnimationFrame(loop);
   updateFilm(now);
 }
-$("begin").onclick = () => (data.logs.length ? openDesk() : watch());
-$("history").onclick = () => (data.logs.length ? watch() : openDesk());
+$("begin").onclick = watch;
+$("resume").onclick = openDesk;
+$("records").onclick = archive;
+$("config").onclick = settings;
 $("forward").onclick = openDesk;
 $("sound").onclick = sound;
-$("brand").onclick = () => {
-  cover();
-  $("history").textContent = data.logs.length ? "重看序幕" : "直接进入工作台";
-};
+$("brand").onclick = cover;
+document
+  .querySelectorAll("#portraitMenu button")
+  .forEach((el) => (el.onclick = () => $(el.dataset.target).click()));
 $("brand").onkeydown = (e) => {
   if (["Enter", " "].includes(e.key)) {
     e.preventDefault();
@@ -266,11 +291,11 @@ $("brand").onkeydown = (e) => {
   }
 };
 document.addEventListener("keydown", (e) => {
-  if (mode && e.key === "Escape") {
+  if (!modal.open && mode && e.key === "Escape") {
     e.preventDefault();
     openDesk();
   }
 });
 cover();
-$("history").textContent = data.logs.length ? "重看序幕" : "直接进入工作台";
+
 requestAnimationFrame(loop);

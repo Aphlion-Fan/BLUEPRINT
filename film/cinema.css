@@ -74,46 +74,6 @@ body:has(#cinema:not([hidden])) {
   font-size: 20px;
   vertical-align: middle;
 }
-#coverTitle {
-  position: absolute;
-  left: var(--margin);
-  top: 49%;
-  transform: translateY(-50%);
-  animation: print 1.4s ease-out;
-}
-@keyframes print {
-  from {
-    opacity: 0;
-    filter: blur(6px);
-  }
-  to {
-    opacity: 1;
-    filter: none;
-  }
-}
-#coverTitle h1 {
-  font:
-    bold clamp(64px, 8.8vw, 178px) / 0.91 Arial,
-    sans-serif;
-  letter-spacing: -0.063em;
-  margin: 20px 0 21px -0.05em;
-  transform: scaleX(0.88);
-  transform-origin: left;
-}
-#coverTitle h2 {
-  font:
-    600 clamp(24px, 2.7vw, 60px) "Noto Serif CJK SC",
-    serif;
-  letter-spacing: 0.55em;
-}
-#coverTitle p {
-  font:
-    italic clamp(17px, 1.54vw, 32px) Georgia,
-    serif;
-  color: #e2ded3;
-  margin: 16px 0 7.5vh;
-}
-#coverTitle code,
 #slate code {
   color: #ffca86;
   letter-spacing: 3px;
@@ -128,20 +88,6 @@ body:has(#cinema:not([hidden])) {
 #cinema button:hover {
   color: #ffca86;
   background: none;
-}
-#cinema #begin {
-  padding: 15px 24px;
-  background: #f7f3e6;
-  color: #101925;
-  margin-right: 26px;
-  font-weight: bold;
-  font-size: 16px;
-}
-#cinema #begin:hover {
-  background: #ffca86;
-}
-#begin span {
-  margin-left: 28px;
 }
 #slate {
   position: absolute;
@@ -179,36 +125,7 @@ body:has(#cinema:not([hidden])) {
 #cinema.fallback canvas {
   background: url("../orbit.jpg") center/cover;
 }
-#cinema.fallback.cover .shade {
-  background: linear-gradient(90deg, #040a13f7, #030916ab 55%, #0002);
-}
 @media (max-aspect-ratio: 104/100) {
-  #coverTitle {
-    top: 55%;
-    transform: none;
-  }
-  #coverTitle h1 {
-    font-size: 15.4vw;
-    margin: 10px 0;
-  }
-  #coverTitle h2 {
-    font-size: 5.5vw;
-  }
-  #coverTitle p {
-    margin: 8px 0 3.5vh;
-    font-size: 4vw;
-  }
-  #coverTitle code {
-    font-size: 10px;
-  }
-  .shade {
-    background: linear-gradient(
-      0deg,
-      #02060d 12%,
-      #050911bf 40%,
-      transparent 63%
-    );
-  }
   #cinema .running,
   #cinema .credits {
     font-size: 10px;
@@ -226,32 +143,11 @@ body:has(#cinema:not([hidden])) {
     font-size: 10px;
     max-width: 60%;
   }
-  #cinema #begin {
-    padding: 11px 15px;
-    margin-right: 14px;
-  }
-  #begin span {
-    margin-left: 10px;
-  }
   #slate {
     bottom: 15%;
   }
 }
 @media (max-height: 580px) {
-  #coverTitle p {
-    margin: 6px 0 12px;
-  }
-  #coverTitle h1 {
-    font-size: 11vh;
-    margin: 6px 0;
-  }
-  #coverTitle h2 {
-    font-size: 5vh;
-  }
-  #coverTitle {
-    top: 50%;
-    transform: translateY(-50%);
-  }
   .running {
     top: 1vh;
     padding-bottom: 0;
@@ -260,13 +156,6 @@ body:has(#cinema:not([hidden])) {
     bottom: 1vh;
     padding-top: 0;
   }
-  #cinema #begin {
-    padding: 8px 12px;
-  }
-}
-#cinema #begin,
-#cinema #history {
-  display: inline-flex;
 }
 #cinema button:focus:not(:focus-visible) {
   outline: none;
@@ -294,8 +183,128 @@ body:has(#cinema:not([hidden])) {
 #cinema.fallback.flight canvas {
   background-size: cover;
 }
-@media (prefers-reduced-motion: reduce) {
-  #coverTitle {
-    animation: none;
+#cinema.cover {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  background: #0e1012;
+}
+#cinema.cover > :not(#coverTitle, #portraitMenu),
+#portraitMenu {
+  display: none;
+}
+#coverTitle {
+  position: relative;
+  width: min(100vw, 177.577dvh);
+  aspect-ratio: 1671/941;
+  box-shadow: 0 10px 40px #000a;
+}
+#coverTitle img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+#cinema #coverTitle button {
+  position: absolute;
+  left: 57.6%;
+  width: 19%;
+  height: 7%;
+  padding: 0;
+  background: transparent;
+  clip-path: polygon(
+    5% 0,
+    95% 0,
+    100% 24%,
+    100% 76%,
+    95% 100%,
+    5% 100%,
+    0 76%,
+    0 24%
+  );
+  transition: background 0.15s;
+}
+#cinema #coverTitle #begin {
+  top: 47.4%;
+  left: 56.8%;
+  width: 20%;
+  height: 8.2%;
+}
+#resume {
+  top: 57.25%;
+}
+#records {
+  top: 65.7%;
+}
+#config {
+  top: 74.2%;
+}
+#cinema #coverTitle button:is(:hover, :focus-visible) {
+  background: #ffd88c40;
+  box-shadow: inset 0 0 0 3px #fff1bb;
+}
+#cinema #coverTitle button:active {
+  background: #56210c66;
+}
+#studio {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 52% 40%;
+}
+#cinema.history:has(#studio:not([hidden])) .shade {
+  background: linear-gradient(
+    #100a0488,
+    transparent 29%,
+    transparent 35%,
+    #0c0b0acf 95%
+  );
+}
+#cinema.history:not(.still) #studio:not([hidden]) {
+  animation: arrival 4.3s ease-in-out both;
+  transform-origin: 55% 66%;
+}
+@keyframes arrival {
+  0% {
+    opacity: 0;
+    filter: grayscale(1);
   }
+  18% {
+    opacity: 1;
+  }
+  44% {
+    filter: grayscale(0);
+  }
+  100% {
+    transform: scale(1.07);
+  }
+}
+@media (max-aspect-ratio: 1/1) {
+  #cinema.cover {
+    gap: 5vh;
+    background: radial-gradient(#25313a, #0c1014);
+  }
+  #cinema.cover #portraitMenu {
+    display: grid;
+    width: 85vw;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  #cinema #portraitMenu button {
+    color: #f2cc99;
+    border: 1px solid #c8a374;
+    padding: 15px;
+    letter-spacing: 2px;
+  }
+  #cinema #portraitMenu button:first-child {
+    background: #853921;
+  }
+}
+#cinema.history canvas {display:none}
+#cinema.history:has(#studio:not([hidden])) #slate {
+  background: linear-gradient(90deg,#15100dbd,transparent);
+  padding: 14px var(--margin) 14px var(--margin);
+  left: 0;
+  max-width: 100%;
 }
